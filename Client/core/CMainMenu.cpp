@@ -15,11 +15,13 @@
 #include "CLanguageSelector.h"
 #include "CDiscordRichPresence.h"
 
-#define NATIVE_RES_X 1280.0f
-#define NATIVE_RES_Y 1024.0f
+// CormOX: the main menu is a 16:9 design (1920x1080) whose buttons are baked into the background,
+// so the native reference resolution matches that design and the menu canvas follows the background.
+#define NATIVE_RES_X 1920.0f
+#define NATIVE_RES_Y 1080.0f
 
-#define NATIVE_BG_X 1280.0f
-#define NATIVE_BG_Y 649.0f
+#define NATIVE_BG_X 1920.0f
+#define NATIVE_BG_Y 1080.0f
 
 #define NATIVE_LOGO_X 1058.0f
 #define NATIVE_LOGO_Y 540.0f
@@ -32,10 +34,11 @@
 #define CORE_MTA_FADER           0.05f  // 1/20
 #define CORE_MTA_FADER_CREDITS   0.01f
 
-#define CORE_MTA_HOVER_SCALE  1.0f
-#define CORE_MTA_NORMAL_SCALE 0.6f
+// CormOX: button images are pixel-exact crops of the background, so they must be drawn at 1:1 and only grow slightly on hover
+#define CORE_MTA_HOVER_SCALE  1.05f
+#define CORE_MTA_NORMAL_SCALE 1.0f
 #define CORE_MTA_HOVER_ALPHA  1.0f
-#define CORE_MTA_NORMAL_ALPHA 0.6f
+#define CORE_MTA_NORMAL_ALPHA 1.0f
 
 #define CORE_MTA_HIDDEN_ALPHA   0.0f
 #define CORE_MTA_DISABLED_ALPHA 0.4f
@@ -91,15 +94,15 @@ CMainMenu::CMainMenu(CGUI* pManager)
     // First let's work out our x and y offsets
     if (ScreenSize.fX > ScreenSize.fY)  // If the monitor is a normal landscape one
     {
-        float iRatioSizeY = ScreenSize.fY / NATIVE_RES_Y;
-        m_iMenuSizeX = NATIVE_RES_X * iRatioSizeY;
-        m_iMenuSizeY = ScreenSize.fY;
-        m_iXOff = (ScreenSize.fX - m_iMenuSizeX) * 0.5f;
-        m_iYOff = 0;
-
+        // CormOX: the canvas covers exactly the (width-fitted) background, so the item images line up with the
+        // buttons drawn into the background on every landscape aspect ratio.
         float iRatioSizeX = ScreenSize.fX / NATIVE_RES_X;
         iBackgroundSizeX = ScreenSize.fX;
         iBackgroundSizeY = NATIVE_BG_Y * iRatioSizeX;
+        m_iMenuSizeX = ScreenSize.fX;
+        m_iMenuSizeY = iBackgroundSizeY;
+        m_iXOff = 0;
+        m_iYOff = 0;
     }
     else  // Otherwise our monitor is in a portrait resolution, so we cant fill the background by y
     {
@@ -170,22 +173,29 @@ CMainMenu::CMainMenu(CGUI* pManager)
     m_pVersion->SetSize(CVector2D((32 / NATIVE_RES_X) * m_iMenuSizeX, (32 / NATIVE_RES_Y) * m_iMenuSizeY), false);
     m_pVersion->SetProperty("InheritsAlpha", "False");
 
-    float fBase = 0.613f;
-    float fGap = 0.043f;
-    // Our disconnect item is shown/hidden dynamically, so we store it seperately
-    m_pDisconnect = CreateItem(MENU_ITEM_DISCONNECT, "menu_disconnect.png", CVector2D(0.168f, fBase + fGap * 0));
+    // CormOX: fixed slots measured from the design (left edge / vertical centre, relative to the background).
+    // The stack does not shift when in-game; the disconnect button takes over the quick connect slot instead.
+    const float fItemX = 0.0177f;
+    m_pDisconnect = CreateItem(MENU_ITEM_DISCONNECT, "menu_disconnect.png", CVector2D(fItemX, 0.3546f));
     m_pDisconnect->image->SetVisible(false);
 
     // Create the menu items
     // Filepath, Relative position, absolute native size
     // And the font for the graphics is ?
-    m_menuItems.push_back(CreateItem(MENU_ITEM_QUICK_CONNECT, "menu_quick_connect.png", CVector2D(0.168f, fBase + fGap * 0)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_BROWSE_SERVERS, "menu_browse_servers.png", CVector2D(0.168f, fBase + fGap * 1)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_HOST_GAME, "menu_host_game.png", CVector2D(0.168f, fBase + fGap * 2)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_MAP_EDITOR, "menu_map_editor.png", CVector2D(0.168f, fBase + fGap * 3)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_SETTINGS, "menu_settings.png", CVector2D(0.168f, fBase + fGap * 4)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_ABOUT, "menu_about.png", CVector2D(0.168f, fBase + fGap * 5)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_QUIT, "menu_quit.png", CVector2D(0.168f, fBase + fGap * 6)));
+    int iMenuItemIndex = 0;
+    m_menuItems.push_back(CreateItem(MENU_ITEM_QUICK_CONNECT, "menu_quick_connect.png", CVector2D(fItemX, 0.3546f)));
+    m_menuItems.push_back(CreateItem(MENU_ITEM_BROWSE_SERVERS, "menu_browse_servers.png", CVector2D(fItemX, 0.4333f)));
+
+    // Only add Host Game and Map Editor if server folder exists
+    if (DirectoryExists(CalcMTASAPath("server")))
+    {
+        m_menuItems.push_back(CreateItem(MENU_ITEM_HOST_GAME, "menu_host_game.png", CVector2D(fItemX, 0.5056f)));
+        m_menuItems.push_back(CreateItem(MENU_ITEM_MAP_EDITOR, "menu_map_editor.png", CVector2D(fItemX, 0.5773f)));
+    }
+
+    m_menuItems.push_back(CreateItem(MENU_ITEM_SETTINGS, "menu_settings.png", CVector2D(fItemX, 0.6491f)));
+    m_menuItems.push_back(CreateItem(MENU_ITEM_ABOUT, "menu_about.png", CVector2D(fItemX, 0.7213f)));
+    m_menuItems.push_back(CreateItem(MENU_ITEM_QUIT, "menu_quit.png", CVector2D(fItemX, 0.7931f)));
 
     // We store the position of the top item, and the second item.  These will be useful later
     float fFirstItemSize = m_menuItems.front()->image->GetSize(false).fY;
@@ -195,9 +205,9 @@ CMainMenu::CMainMenu(CGUI* pManager)
     m_iSecondItemCentre = (m_menuItems[1]->image)->GetPosition().fY + fSecondItemSize * 0.5f;
 
     // Store some mouse over bounding box positions
-    m_menuAX = (0.168f * m_iMenuSizeX) + m_iXOff;                                                            // Left side of the items
+    m_menuAX = (fItemX * m_iMenuSizeX) + m_iXOff;                                                            // Left side of the items
     m_menuAY = m_iFirstItemCentre - fFirstItemSize * (CORE_MTA_HOVER_SCALE / CORE_MTA_NORMAL_SCALE) * 0.5f;  // Top side of the items
-    m_menuBX = m_menuAX + ((390 / NATIVE_RES_X) * m_iMenuSizeX);  // Right side of the items. We add the longest picture (browse_servers)
+    m_menuBX = m_menuAX + ((500 / NATIVE_RES_X) * m_iMenuSizeX);  // CormOX: widest design button (~471 px) plus hover growth
     m_menuAY += BODGE_FACTOR_1;
 
     m_pMenuArea = reinterpret_cast<CGUIStaticImage*>(pManager->CreateStaticImage(m_pCanvas));
@@ -230,7 +240,8 @@ CMainMenu::CMainMenu(CGUI* pManager)
     m_pLatestNews->SetVisible(false);
 
     // Create news item stuff
-    fDrawPosX -= 25;
+    // CormOX: the news panel is part of the background design, so MTA's own headlines are moved off-screen
+    fDrawPosX = -4000;
     fDrawPosY += fDrawSizeY + 3;
     for (uint i = 0; i < CORE_MTA_NEWS_ITEMS; i++)
     {
@@ -526,12 +537,21 @@ void CMainMenu::Update()
         if (m_bMouseOverMenu && (cursor.x > m_menuAX) && (cursor.y > m_menuAY + BODGE_FACTOR_3) && (cursor.x < m_menuBX) &&
             (cursor.y < m_menuBY + BODGE_FACTOR_4))
         {
-            float fHoveredIndex = ((cursor.y - m_menuAY) / (float)(m_menuBY - m_menuAY) * m_menuItems.size());
-            fHoveredIndex = Clamp<float>(0, fHoveredIndex, m_menuItems.size() - 1);
-            sMenuItem* pItem = m_menuItems[(int)floor(fHoveredIndex)];
-            int        iSizeX = (pItem->nativeSizeX / NATIVE_RES_X) * m_iMenuSizeX;
+            // CormOX: buttons have different heights/gaps, so find the item whose own vertical range holds the cursor
+            // instead of assuming evenly spaced items.
+            sMenuItem* pItem = NULL;
+            for (sMenuItem* pCandidate : m_menuItems)
+            {
+                if (!pCandidate->image->IsVisible())
+                    continue;
+                float fH = (pCandidate->nativeSizeY / NATIVE_RES_Y) * m_iMenuSizeY;
+                float fCY = pCandidate->drawPositionY + m_iYOff;
+                if (cursor.y >= fCY - fH * 0.5f && cursor.y <= fCY + fH * 0.5f)
+                    pItem = pCandidate;
+            }
+            int iSizeX = pItem ? (pItem->nativeSizeX / NATIVE_RES_X) * m_iMenuSizeX : 0;
 
-            if (cursor.x < (iSizeX + m_menuAX))
+            if (pItem && cursor.x < (iSizeX + m_menuAX))
             {
                 if ((m_pHoveredItem) && (m_pHoveredItem != pItem))
                 {
@@ -812,25 +832,29 @@ void CMainMenu::SetIsIngame(bool bIsIngame)
         CCore::GetSingleton().RecalculateFrameRateLimit(-1, false);
 
         m_ulMoveStartTick = GetTickCount32();
+        // CormOX: the stack must stay aligned with the background, so instead of sliding the menu down we just
+        // swap the quick connect button for the disconnect button in the same slot.
+        sMenuItem* pQuick = NULL;
+        for (sMenuItem* pItem : m_menuItems)
+            if (pItem->menuType == MENU_ITEM_QUICK_CONNECT)
+                pQuick = pItem;
         if (bIsIngame)
         {
-            m_iMoveTargetPos = m_iSecondItemCentre;
+            if (m_menuItems.front() != m_pDisconnect)
+                m_menuItems.push_front(m_pDisconnect);
+            m_pDisconnect->image->SetVisible(true);
+            m_pDisconnect->image->SetAlpha(CORE_MTA_NORMAL_ALPHA);
+            if (pQuick)
+                pQuick->image->SetVisible(false);
         }
         else
         {
             if (m_menuItems.front() == m_pDisconnect)
                 m_menuItems.pop_front();
-
-            float fTopItemSize = m_menuItems.front()->image->GetSize(false).fY;
-            float fTopItemCentre = m_menuItems.front()->image->GetPosition(false).fY + fTopItemSize * 0.5f;
-            m_menuAY = fTopItemCentre - fTopItemSize * (CORE_MTA_HOVER_SCALE / CORE_MTA_NORMAL_SCALE) * 0.5f;
-            m_menuAY += BODGE_FACTOR_1;
-
-            m_pMenuArea->SetPosition(CVector2D(m_menuAX - m_iXOff, m_menuAY - m_iYOff) + BODGE_FACTOR_5, false);
-            m_pMenuArea->SetSize(CVector2D(m_menuBX - m_menuAX, m_menuBY - m_menuAY) + BODGE_FACTOR_6, false);
-            m_iMoveTargetPos = m_iFirstItemCentre;
+            m_pDisconnect->image->SetVisible(false);
+            if (pQuick)
+                pQuick->image->SetVisible(true);
         }
-        m_iMoveStartPos = m_menuAY;
     }
 }
 
