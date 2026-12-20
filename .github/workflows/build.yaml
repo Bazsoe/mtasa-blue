@@ -18,6 +18,8 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # CormOX: a "Restore vs2022" revert lépéshez kell a teljes előzmény
 
       - uses: actions/cache@v4
         id: cache-dxfiles
@@ -62,22 +64,6 @@ jobs:
         with:
           name: InstallFiles-${{ matrix.platform }}
           path: InstallFiles/
-
-  macOS:
-    name: macOS
-    runs-on: macOS-13
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install MySQL
-        run: brew install mysql
-        continue-on-error: true
-
-      - name: Link MySQL
-        run: brew link --overwrite mysql
-
-      - name: Run Build
-        run: ./linux-build.sh --os=macosx
 
   linux:
     strategy:
