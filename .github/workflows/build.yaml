@@ -37,13 +37,6 @@ jobs:
         run: Expand-Archive -Path utils/DXFiles.zip -DestinationPath utils/DXFiles
         shell: powershell
 
-      - name: Restore vs2022
-        run: |
-          git fetch origin 6ccea706e4b49f6bdb013b554cd8ac5bf4ed8a6c
-          git checkout 6ccea706e4b49f6bdb013b554cd8ac5bf4ed8a6c -- README.md
-          git revert 6ccea706e4b49f6bdb013b554cd8ac5bf4ed8a6c --no-commit
-        shell: bash
-
       - name: Install CEF
         run: utils\premake5 install_cef
 
