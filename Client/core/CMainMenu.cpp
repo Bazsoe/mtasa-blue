@@ -972,7 +972,6 @@ bool CMainMenu::OnQuickConnectButtonClick(CGUIElement* pElement, bool left)
         }
 
         // CormOX: quick connect always goes straight to the CormOX server instead of the last visited one
-        g_pCore->GetConnectManager()->SetQuickConnect(true);
         g_pCore->GetCommands()->Execute("connect", CORMOX_SERVER_HOST " " CORMOX_SERVER_PORT_STR);
     }
 
