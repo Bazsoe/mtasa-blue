@@ -184,18 +184,18 @@ CMainMenu::CMainMenu(CGUI* pManager)
     // And the font for the graphics is ?
     int iMenuItemIndex = 0;
     m_menuItems.push_back(CreateItem(MENU_ITEM_QUICK_CONNECT, "menu_quick_connect.png", CVector2D(fItemX, 0.3546f)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_BROWSE_SERVERS, "menu_browse_servers.png", CVector2D(fItemX, 0.4333f)));
+    // CormOX: no server browser – the client only ever connects to the CormOX server (see CConnectManager::Connect)
 
     // Only add Host Game and Map Editor if server folder exists
     if (DirectoryExists(CalcMTASAPath("server")))
     {
-        m_menuItems.push_back(CreateItem(MENU_ITEM_HOST_GAME, "menu_host_game.png", CVector2D(fItemX, 0.5056f)));
-        m_menuItems.push_back(CreateItem(MENU_ITEM_MAP_EDITOR, "menu_map_editor.png", CVector2D(fItemX, 0.5773f)));
+        m_menuItems.push_back(CreateItem(MENU_ITEM_HOST_GAME, "menu_host_game.png", CVector2D(fItemX, 0.4333f)));
+        m_menuItems.push_back(CreateItem(MENU_ITEM_MAP_EDITOR, "menu_map_editor.png", CVector2D(fItemX, 0.5051f)));
     }
 
-    m_menuItems.push_back(CreateItem(MENU_ITEM_SETTINGS, "menu_settings.png", CVector2D(fItemX, 0.6491f)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_ABOUT, "menu_about.png", CVector2D(fItemX, 0.7213f)));
-    m_menuItems.push_back(CreateItem(MENU_ITEM_QUIT, "menu_quit.png", CVector2D(fItemX, 0.7931f)));
+    m_menuItems.push_back(CreateItem(MENU_ITEM_SETTINGS, "menu_settings.png", CVector2D(fItemX, 0.5769f)));
+    m_menuItems.push_back(CreateItem(MENU_ITEM_ABOUT, "menu_about.png", CVector2D(fItemX, 0.6491f)));
+    m_menuItems.push_back(CreateItem(MENU_ITEM_QUIT, "menu_quit.png", CVector2D(fItemX, 0.7208f)));
 
     // We store the position of the top item, and the second item.  These will be useful later
     float fFirstItemSize = m_menuItems.front()->image->GetSize(false).fY;
@@ -971,12 +971,9 @@ bool CMainMenu::OnQuickConnectButtonClick(CGUIElement* pElement, bool left)
             return true;
         }
 
-        g_pCore->GetCommands()->Execute("reconnect", "");
-    }
-    else
-    {
-        m_ServerBrowser.SetVisible(true);
-        m_ServerBrowser.OnQuickConnectButtonClick();
+        // CormOX: quick connect always goes straight to the CormOX server instead of the last visited one
+        g_pCore->GetConnectManager()->SetQuickConnect(true);
+        g_pCore->GetCommands()->Execute("connect", CORMOX_SERVER_HOST " " CORMOX_SERVER_PORT_STR);
     }
 
     return true;

@@ -11,6 +11,11 @@
 
 #pragma once
 
+// CormOX: the only server this client may connect to
+#define CORMOX_SERVER_HOST     "88.132.89.129"
+#define CORMOX_SERVER_PORT     22003
+#define CORMOX_SERVER_PORT_STR "22003"
+
 #include <ctime>
 #include <gui/CGUI.h>
 #include <ServerBrowser/CServerInfo.h>

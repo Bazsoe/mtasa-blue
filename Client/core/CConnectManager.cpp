@@ -58,6 +58,12 @@ bool CConnectManager::Connect(const char* szHost, unsigned short usPort, const c
         return false;
     }
 
+    // CormOX: this client is dedicated to the CormOX server, so every connect attempt (menu, console "connect",
+    // mtasa:// links, reconnect) is redirected there instead of allowing other MTA servers.
+    szHost = CORMOX_SERVER_HOST;
+    usPort = CORMOX_SERVER_PORT;
+    bNotifyServerBrowser = false;
+
     m_bNotifyServerBrowser = bNotifyServerBrowser;
 
     // For detecting startup problems
