@@ -45,8 +45,8 @@
 #define MTASA_VERSION_MAJOR       1
 #define MTASA_VERSION_MINOR       6
 #define MTASA_VERSION_MAINTENANCE 0
-#define MTASA_VERSION_TYPE        VERSION_TYPE_CUSTOM
-#define MTASA_VERSION_BUILD       0
+#define MTASA_VERSION_TYPE        VERSION_TYPE_RELEASE  // CormOX: release-típus, hogy a szerver minclientversion-je ne kérjen frissítést
+#define MTASA_VERSION_BUILD       99999  // CormOX: magas buildszám – nincs „újabb verzió” felajánlás
 
 #include "../build_overrides.h"
 
